@@ -17,6 +17,9 @@ const bugs=Object.keys(sp).filter(id=>sp[id].k==='a'&&native(id));
 const SPLIT=new Set(['Eupeodes','Danaus']);
 const byFam={};for(const id of bugs)(byFam[sp[id].f]||(byFam[sp[id].f]=[])).push(id);
 const groups=[];
+const MERGE={Entomobryidae:'Collembola',Bourletiellidae:'Collembola',Dicyrtomidae:'Collembola',Katiannidae:'Collembola',Tipulidae:'Tipuloidea',Limoniidae:'Tipuloidea',Archotermopsidae:'Isoptera',Heterotermitidae:'Isoptera',Kalotermitidae:'Isoptera'};
+const merged={};for(const f of Object.keys(byFam))if(MERGE[f]){(merged[MERGE[f]]||(merged[MERGE[f]]={rank:'family',sci:MERGE[f],f,ids:[]})).ids.push(...byFam[f]);delete byFam[f]}
+groups.push(...Object.values(merged));
 for(const [f,ids] of Object.entries(byFam)){
   const byG={};for(const id of ids)(byG[sp[id].g]||(byG[sp[id].g]=[])).push(id);
   let rest=[];
@@ -48,12 +51,12 @@ function type(s){const o=s.o,f=s.f;
   if(o==='Araneae')return ['Araneidae','Tetragnathidae','Uloboridae'].includes(f)?'orbweaver':f==='Salticidae'?'jumper':f==='Theraphosidae'||f==='Antrodiaetidae'||f==='Halonoproctidae'||f==='Euctenizidae'?'tarantula':'spider';
   if(o==='Scorpiones')return 'scorpion';if(o==='Opiliones')return 'harvestman';if(o==='Ixodida'||o==='Sarcoptiformes')return 'mite';
   if(s.cl==='Chilopoda')return 'centipede';if(s.cl==='Entognatha')return 'springtail';
-  if(o==='Blattodea')return /termit/i.test(f)?'termite':'roach';
+  if(o==='Blattodea')return f==='Blattellidae'||f==='Blattidae'?'roach':'termite';
   if(o==='Neuroptera'||o==='Raphidioptera')return 'lacewing';if(o==='Ephemeroptera')return 'mayfly';
   if(o==='Isopoda')return 'isopod';return 'tiny'}
 // ---- specials
 const W=(ws,why)=>({w:ws,why});
-const WEATHER_ONLY={Pleocomidae:W(['rainy','storming'],'Rain beetle males fly only during and just after rain.'),
+const WEATHER_ONLY={Pleocomidae:W(['rainy','storming'],'Rain beetle males fly only during and just after rain.'),Collembola:W(['foggy','rainy'],'Springtails need moisture and pop up in damp weather.'),Tipuloidea:W(['cloudy','foggy','rainy'],'Crane flies like cool, humid days.'),Isoptera:W(['rainy','storming'],'Termite swarmers leave their nests right after rain.'),
  Heterotermitidae:W(['rainy','storming'],'Termite swarmers leave the nest right after rain.'),Kalotermitidae:W(['rainy','storming'],'Drywood termites swarm on warm days after rain.'),Archotermopsidae:W(['rainy','storming'],'Dampwood termites swarm after fall rains.'),
  Rhaphidophoridae:W(['rainy','foggy'],'Camel crickets come out on damp nights.'),Bourletiellidae:W(['foggy','rainy'],'Springtails need moisture and pop up in damp weather.'),Entomobryidae:W(['foggy','rainy'],'Springtails need moisture and pop up in damp weather.'),Dicyrtomidae:W(['foggy','rainy'],'Springtails need moisture.'),Katiannidae:W(['foggy','rainy'],'Springtails need moisture.'),
  Trichoniscidae:W(['foggy','rainy'],'Tiny woodlice wander in damp air.'),Pompilidae:W(['sunny'],'Spider wasps hunt in hot sun.'),Mutillidae:W(['sunny'],'Velvet ants run over hot bare ground.'),Cicadidae:W(['sunny'],'Cicadas sing in the heat.'),
@@ -118,12 +121,16 @@ const G=groups.map(g=>{const s=sp[g.ids[0]];const key=g.sci;const t=tot(g);
   const types={};for(const id of g.ids){const ty=type(sp[id]);types[ty]=(types[ty]||0)+1}
   return {k:key,r:g.rank,n:name,o:s.o,cl:s.cl,f:g.f,c:cat,t:tier,tot:t,ty:Object.entries(types).sort((a,b)=>b[1]-a[1])[0][0],ids:top.map(Number),a:areas,
     wo:WEATHER_ONLY[key]||WEATHER_ONLY[g.f]||null,night:NIGHT_ONLY.has(g.f)?1:0,u:UNLOCK[key]||null}});
+const KEEP_MIN=+(process.env.KEEP_MIN||20);
+const Gk=G.filter(g=>g.tot>=KEEP_MIN||g.u||g.wo||g.night);G.length=0;G.push(...Gk);
+const keptBugs=new Set(G.flatMap(g=>g.ids.map(String)));const keptHosts=new Set();
+for(const id of Object.keys(HOST)){if(!keptBugs.has(id)){delete HOST[id];continue}for(const r of HOST[id])keptHosts.add(String(r[0]))}
+for(const id of Object.keys(S))if(!keptBugs.has(id)&&!keptHosts.has(id))delete S[id];
 G.sort((a,b)=>(a.cl+a.o+a.f+a.k).localeCompare(b.cl+b.o+b.f+b.k));
 G.forEach((g,i)=>g.no=i+1);
 const AREAS=D.areas.map(a=>({key:a.key,name:a.name,short:a.short,sub:a.sub,hab:a.habitat}));
 const out={v:1,areas:AREAS,S,G,H:HOST,catN:D.cats.a,hcat:{p:D.cats.p,f:D.cats.f}};
 fs.writeFileSync(OUT,'window.NC_DATA='+JSON.stringify(out)+';');
 console.log('groups',G.length,'species',Object.keys(S).length,'bugs',bugs.length,'hosts',used.size,'bytes',fs.statSync(OUT).size);
-console.log('tiers',[0,1,2,3].map(t=>G.filter(g=>g.t===t).length),'fallback hosts',bugs.filter(id=>HOST[id].length&&false).length);
-const nh=bugs.filter(id=>!HOST[id].length);console.log('no hosts',nh.length);
+console.log('tiers',[0,1,2,3].map(t=>G.filter(g=>g.t===t).length),'bugs kept',keptBugs.size,'hosts kept',keptHosts.size);
 if(process.env.NAMES)fs.writeFileSync(process.env.NAMES,G.map(g=>g.k+'|'+g.r+'|'+g.n+'|'+g.ids.length+'|'+g.ty+'|'+sp[g.ids[0]].n).join('\n'));

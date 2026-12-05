@@ -1,8 +1,8 @@
 /* Native Catch service worker: app files network-first (so updates show), photos and map tiles cache-first. */
-const V="nc-v1";
-const APP=["./","index.html","style.css?v=1","app.js?v=1","art.js?v=1","data.js?v=1","lib/leaflet.js","lib/leaflet.css","manifest.webmanifest","icons/icon-192.png"];
+const V="nc-v2";
+const APP=["./","index.html","style.css?v=2","app.js?v=2","art.js?v=2","bug3d.js?v=2","data.js?v=2","lib/three.min.js","lib/leaflet.js","lib/leaflet.css","manifest.webmanifest","icons/icon-192.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(APP)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=="nc-img").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET")return;
   if(u.origin===location.origin){e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)));return}
-  if(/inaturalist-open-data|static\.inaturalist|basemaps\.cartocdn/.test(u.host)){e.respondWith(caches.open("nc-img").then(c=>c.match(e.request).then(m=>m||fetch(e.request).then(r=>{if(r.ok||r.type==="opaque")c.put(e.request,r.clone());return r}))))}});
+  if(/inaturalist-open-data|static\.inaturalist|tile\.openstreetmap/.test(u.host)){e.respondWith(caches.open("nc-img").then(c=>c.match(e.request).then(m=>m||fetch(e.request).then(r=>{if(r.ok||r.type==="opaque")c.put(e.request,r.clone());return r}))))}});

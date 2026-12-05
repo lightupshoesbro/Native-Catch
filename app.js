@@ -99,7 +99,7 @@ let map,meMarker,pos=null,follow=true,lastFix=null;const markers=new Map();const
 const PLAYER_SVG=`<svg viewBox="0 0 40 56"><ellipse cx="20" cy="52" rx="10" ry="3.5" fill="rgba(0,0,0,.25)"/><path d="M13 30h14l2 18h-6l-3-10-3 10h-6z" fill="#3b5a3a"/><rect x="11" y="18" width="18" height="15" rx="6" fill="#d9a441"/><rect x="25" y="19" width="8" height="12" rx="3" fill="#7a4a2a"/><circle cx="20" cy="13" r="7" fill="#f1c9a5"/><ellipse cx="20" cy="8" rx="13" ry="3.2" fill="#8a5a2b"/><path d="M13 8q7-10 14 0z" fill="#a06a35"/><rect x="13" y="7" width="14" height="2" fill="#3b2a18"/></svg>`;
 function initMap(start){
   map=L.map("map",{zoomControl:false,minZoom:15,maxZoom:20,zoomSnap:.5,tap:true,attributionControl:true}).setView(start,18);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:20,maxNativeZoom:20,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a> · <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://www.inaturalist.org">iNaturalist</a>'}).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:20,maxNativeZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://www.inaturalist.org">iNaturalist</a>'}).addTo(map);
   meMarker=L.marker(start,{icon:L.divIcon({className:"",html:`<div class="player"><div class="acc"></div>${PLAYER_SVG}</div>`,iconSize:[64,64],iconAnchor:[32,58]}),zIndexOffset:1000,interactive:false}).addTo(map);
   map.on("dragstart",()=>{follow=false});
   map.on("click",e=>{if(ST.set.demo)walkTo([e.latlng.lat,e.latlng.lng])});
@@ -167,7 +167,7 @@ function spawnsNear(p){const out=[];const t=now()/1000;const ci=Math.floor(p[1]/
   const bait=ST.baitUntil>now();
   for(let i=ci-R;i<=ci+R;i++)for(let j=cj-R;j<=cj+R;j++){const clat=j*CLAT,clng=i*CLNG;const cc=[clat+CLAT/2,clng+CLNG/2];const dc=dist(p,cc);if(dc>VIS+60)continue;
     const base=h32(i+","+j);const ph=base%WIN;const win=Math.floor((t+ph)/WIN);const r=rng(h32(i+","+j+","+win));
-    const ak=areaAt(cc[0],cc[1]);let dens=ak?.36:.24;if(bait&&dc<220)dens+=.55;
+    const ak=areaAt(cc[0],cc[1]);let dens=ak?.32:.22;if(bait&&dc<220)dens+=.55;
     let n=r()<dens?(r()<.28?2:1):0;if(bait&&dc<220&&r()<.5)n++;
     for(let k=0;k<n;k++){const lat=clat+r()*CLAT,lng=clng+r()*CLNG;const id=`${i}_${j}_${win}_${k}`;const gr=r();if(ST.done[id])continue;
       const st=nearStop(lat,lng);const items=pool(areaAt(lat,lng),st?st.th:null);let tot=0;for(const x of items)tot+=x[1];let x=gr*tot,g=null;for(const it of items){x-=it[1];if(x<=0){g=it[0];break}}if(!g)continue;
@@ -203,10 +203,12 @@ function startEncounter(s){const r=rng(h32("enc"+s.id));const sid=rollSpecies(s.
   const H=host&&sp(host.id);$("#encHost").innerHTML=H?`${host.rel in RELV?RELV[host.rel]:"On"} <b>${esc(H.n)}</b>${ST.hosts[H.id]?"":" · new host!"}`:"";
   $("#enc").classList.remove("hidden");$("#enc").classList.toggle("cam",!!ST.set.cam);if(ST.set.cam)startCam();
   if(H)photo(H.id,p=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{if(E)E.bg=im};im.src=p.md});
-  setupCanvas();E.bug=newBug();setMode(null);encHint("Choose Photo or Net");updCounts();cancelAnimationFrame(loopT);last=performance.now();loopT=requestAnimationFrame(loop)}
+  setupCanvas();if(STAGE)STAGE.set(ty,g.k,TINY.has(ty)?.55:.46);E.bug=newBug();setMode(null);encHint("Choose Photo or Net");updCounts();cancelAnimationFrame(loopT);last=performance.now();loopT=requestAnimationFrame(loop)}
 function updCounts(){$("#filmN").textContent=ST.film+" film";$("#vialN").textContent=ST.vials+" vials";$("#modePhoto").disabled=ST.film<=0;$("#modeNet").disabled=ST.vials<=0}
 let cv,cx,CW,CH,DPR,loopT=0,last=0;
-function setupCanvas(){cv=$("#encCanvas");DPR=Math.min(2,window.devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=CW*DPR;cv.height=CH*DPR;cx=cv.getContext("2d")}
+let bgc,bgx,STAGE=null;
+function setupCanvas(){cv=$("#encCanvas");bgc=$("#encBg");DPR=Math.min(2,window.devicePixelRatio||1);CW=innerWidth;CH=innerHeight;for(const c of[cv,bgc]){c.width=CW*DPR;c.height=CH*DPR}cx=cv.getContext("2d");bgx=bgc.getContext("2d");
+  if(window.NC3D&&NC3D.ok){try{if(!STAGE)STAGE=NC3D.Stage($("#enc3d"));STAGE.size(CW,CH)}catch(e){STAGE=null}}}
 function bugScale(){return Math.min(1.7,Math.min(CW,CH)/250)}
 function newBug(){return {x:CW/2,y:CH*.48,ang:0,vx:0,vy:0,st:"rest",tm:1.2,tx:0,ty:0,fly:false,hop:0,z:0,gone:false}}
 function bugThink(b,dt){const g=E.g;const sk=1+g.t*.25;b.tm-=dt;const flier=FLYT.has(E.ty),hopper=HOPT.has(E.ty);
@@ -222,16 +224,17 @@ function moving(b){return b.st==="move"}
 function loop(ts){if(!E)return;const dt=Math.min(.05,(ts-last)/1000);last=ts;E.t+=dt;const b=E.bug;bugThink(b,dt);
   if(E.mode==="photo"&&!E.over){const R=E.ret;const inside=Math.hypot(b.x-R.x,b.y-R.y)<74;E.inside=inside;E.focus+=dt*(inside?(moving(b)?.3:.85):-1.3);E.focus=Math.max(0,Math.min(1,E.focus))}
   draw(dt);loopT=requestAnimationFrame(loop)}
-function drawBg(){const c=cx;c.setTransform(DPR,0,0,DPR,0,0);if(ST.set.cam&&camOn){c.clearRect(0,0,CW,CH);return}
+function drawBg(){const c=bgx;c.setTransform(DPR,0,0,DPR,0,0);if(ST.set.cam&&camOn){c.clearRect(0,0,CW,CH);return}
   if(E.bg){const im=E.bg;const s=Math.max(CW/im.width,CH/im.height)*1.06;const w=im.width*s,h=im.height*s;c.drawImage(im,(CW-w)/2+Math.sin(E.t*.3)*6,(CH-h)/2,w,h)}
   else{const H=E.host&&sp(E.host.id);const fung=H&&H.k==="f";const gr=c.createLinearGradient(0,0,0,CH);gr.addColorStop(0,fung?"#6a5a45":"#7fb86a");gr.addColorStop(1,fung?"#2e2418":"#2c5a2a");c.fillStyle=gr;c.fillRect(0,0,CW,CH);
     const r=rng(h32(E.s.id));for(let i=0;i<26;i++){const x=r()*CW,y=r()*CH,s=20+r()*60;c.save();c.translate(x,y);c.rotate(r()*6.28);c.fillStyle=fung?`rgba(${200+r()*40},${170+r()*40},${120+r()*40},.35)`:`rgba(${40+r()*60},${110+r()*80},${40+r()*40},.55)`;c.beginPath();c.ellipse(0,0,s*.4,s,0,0,6.283);c.fill();c.restore()}}
   const v=c.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*.3,CW/2,CH/2,Math.max(CW,CH)*.75);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.55)");c.fillStyle=v;c.fillRect(0,0,CW,CH)}
-function draw(){const c=cx,b=E.bug;drawBg();const sc=bugScale();
+function draw(){const c=cx,b=E.bug;drawBg();const sc=bugScale();c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,CW,CH);
   const blur=E.mode==="photo"?(1-E.focus):0;
-  c.save();c.translate(b.x,b.y+b.z*0);c.fillStyle="rgba(0,0,0,.25)";c.beginPath();c.ellipse(6,14+b.z*.6,34*sc,20*sc,0,0,6.283);c.fill();c.restore();
-  const drawAt=(ox,oy,al)=>{c.save();c.globalAlpha=al;c.translate(b.x+ox,b.y+oy-b.z);c.rotate(b.ang);c.scale(sc,sc);Art.drawBug(c,E.ty,E.pal,E.t,{fly:b.fly,mv:moving(b)?1:.15,glow:isNight()});c.restore()};
-  if(blur>.05){const o=blur*9;drawAt(-o,0,.35);drawAt(o,o*.5,.35);drawAt(0,-o,.35)}else drawAt(0,0,1);
+  if(!STAGE){c.save();c.translate(b.x,b.y+b.z*0);c.fillStyle="rgba(0,0,0,.25)";c.beginPath();c.ellipse(6,14+b.z*.6,34*sc,20*sc,0,0,6.283);c.fill();c.restore()}
+  if(STAGE){const lift=b.fly?1.1+Math.sin(E.t*3)*.15:b.z/40*.8;STAGE.frame(b.x,b.y,lift,E.t,{moving:moving(b),flying:b.fly});const bl=Math.round(blur*7);if(E._bl!==bl){E._bl=bl;$("#enc3d").style.filter=bl?`blur(${bl}px)`:"none"}}
+  else{const drawAt=(ox,oy,al)=>{c.save();c.globalAlpha=al;c.translate(b.x+ox,b.y+oy-b.z);c.rotate(b.ang);c.scale(sc,sc);Art.drawBug(c,E.ty,E.pal,E.t,{fly:b.fly,mv:moving(b)?1:.15,glow:isNight()});c.restore()};
+  if(blur>.05){const o=blur*9;drawAt(-o,0,.35);drawAt(o,o*.5,.35);drawAt(0,-o,.35)}else drawAt(0,0,1)}
   if(E.mode==="photo"&&!E.over){const R=E.ret;const col=E.focus>.85?"#7CFC6a":E.focus>.6?"#c6e85a":E.focus>.35?"#f2c12e":"#ff7a5a";
     c.strokeStyle=col;c.lineWidth=4;const s=88,k=26;c.beginPath();for(const [sx,sy] of[[-1,-1],[1,-1],[1,1],[-1,1]]){c.moveTo(R.x+sx*s,R.y+sy*(s-k));c.lineTo(R.x+sx*s,R.y+sy*s);c.lineTo(R.x+sx*(s-k),R.y+sy*s)}c.stroke();
     c.lineWidth=6;c.strokeStyle="rgba(255,255,255,.25)";c.beginPath();c.arc(R.x,R.y,s+16,-Math.PI/2,Math.PI*1.5);c.stroke();c.strokeStyle=col;c.beginPath();c.arc(R.x,R.y,s+16,-Math.PI/2,-Math.PI/2+Math.PI*2*E.focus);c.stroke();
@@ -268,7 +271,7 @@ function missed(){const b=E.bug;b.st="move";b.tm=0;bugThink(b,0);const p=[.06,.1
   if(Math.random()<p){E.over=true;b.gone=true;const a=Math.random()*Math.PI*2;b.vx=Math.cos(a)*700;b.vy=-Math.abs(Math.sin(a))*700-200;b.fly=true;encHint("");
     setTimeout(()=>{fled();},900)}}
 function fled(){if(!E)return;ST.done[E.s.id]=now();save();const g=E.g;endEncounter();refreshSpawns(true);modal(`<div style="font-size:48px">💨</div><h2>It got away!</h2><p class="p">The ${esc(g.n.toLowerCase())} took off. Keep walking. There are more out there.</p><button class="btn" data-close>OK</button>`)}
-function endEncounter(){cancelAnimationFrame(loopT);E=null;$("#enc").classList.add("hidden");stopCam()}
+function endEncounter(){cancelAnimationFrame(loopT);E=null;if(STAGE)STAGE.clear();$("#enc3d").style.filter="none";$("#enc").classList.add("hidden");stopCam()}
 let camStream=null,camOn=false;async function startCam(){try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});const v=$("#encVideo");v.srcObject=camStream;await v.play();camOn=true}catch(e){camOn=false;$("#enc").classList.remove("cam")}}
 function stopCam(){camOn=false;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
 
@@ -327,13 +330,14 @@ function areaList(a){const e=Object.entries(a).filter(x=>x[1]>0).sort((x,y)=>y[1
 function groupView(k){const g=GI[k];const C=ST.caught[k];const L=isLocked(g);const top=sp(g.ids[0]);const best=C?Object.entries(C.sp).sort((a,b)=>b[1].n-a[1].n)[0][0]:null;
   const [ua,ub]=uProgress(g.u);
   const rows=g.ids.map(id=>{const s=sp(id);const R=C&&C.sp[id];return `<button class="row${R?"":" miss"}" data-s="${id}" style="width:100%;text-align:left"><div class="th" ${R?`data-ph="${id}"`:""}><img src="${Art.bugIcon(g.ty,g.k,64)}"></div><div class="tx"><b>${esc(s.n)}</b><i>${s.n!==s.s?esc(s.s):esc(s.f)}</i>${R?`<small>Caught ×${R.n}${R.best?` · best ${"★".repeat(stars(R.best))}`:""}</small>`:`<small style="color:var(--mute)">Not found yet</small>`}</div></button>`}).join("");
-  return {title:`#${String(g.no).padStart(3,"0")} ${L&&!C?"Locked":g.n}`,html:`<div class="hero" ${best?`data-ph="${best}" data-sz="md"`:""} style="background-color:#e3dcc4"><img class="art" src="${Art.bugIcon(g.ty,g.k,200)}" style="${L&&!C?"filter:brightness(0) opacity(.2)":""}"><div class="cap"><b>${esc(g.n)}</b><i>${g.r==="genus"?`Genus ${esc(g.k)} · ${esc(g.f)}`:`Family ${esc(g.f)}`} · ${esc(top.o)}</i></div></div>
+  const v3=window.NC3D&&NC3D.ok&&!(L&&!C);
+  return {title:`#${String(g.no).padStart(3,"0")} ${L&&!C?"Locked":g.n}`,html:`<div class="hero${v3?" v3":""}" id="gHero" ${best&&!v3?`data-ph="${best}" data-sz="md"`:""} style="background-color:#e3dcc4">${v3?"":`<img class="art" src="${Art.bugIcon(g.ty,g.k,200)}" style="${L&&!C?"filter:brightness(0) opacity(.2)":""}">`}<div class="cap"><b>${esc(g.n)}</b><i>${g.r==="genus"?`Genus ${esc(g.k)} · ${esc(g.f)}`:`Family ${esc(g.f)}`} · ${esc(top.o)}</i></div></div>
    <div class="chips"><span class="chip t${g.t}">${TIER[g.t]}</span><span class="chip">${esc(CATN[g.c]||"")}</span>${g.wo?`<span class="chip wx">Only when ${g.wo.w.map(w=>WX[w].n.toLowerCase()).join("/")}</span>`:""}${g.night?`<span class="chip wx">Night only</span>`:""}${g.u?`<span class="chip ${L?"lock":""}">${L?"🔒 Locked":"🔓 Unlocked"}</span>`:""}</div>
    ${g.u?`<div class="card"><h3>${L?"How to unlock":"Unlocked by"}</h3><p class="p">${esc(g.u.txt)}</p><div class="bar"><i style="width:${ub?ua/ub*100:0}%"></i></div><small>${ua}/${ub}</small></div>`:""}
    ${g.wo?`<div class="card"><h3>Weather special</h3><p class="p">${esc(g.wo.why)}</p></div>`:""}
    <div class="card"><h3>About this group</h3><p class="p">${esc(top.fd)}</p>${top.w?`<p class="p"><b>Where:</b> ${esc(top.w)}</p>`:""}<p class="p"><b>Best weather:</b> ${bestWx(g.c).map(w=>WX[w].i+" "+WX[w].n).join(", ")}</p><h3 style="margin-top:10px">Active months</h3>${monthsHtml(g.mask)}</div>
    <div class="card"><h3>Species (${C?Object.keys(C.sp).length:0}/${g.ids.length} found)</h3>${rows}</div>
-   <div class="card"><h3>Local records by area</h3><div class="chips">${areaList(g.a)}</div></div>`,wire:wireLinks}}
+   <div class="card"><h3>Local records by area</h3><div class="chips">${areaList(g.a)}</div></div>`,wire:r=>{wireLinks(r);if(v3)NC3D.viewer(r.querySelector("#gHero"),g.ty,g.k)}}}
 function speciesView(id){const s=sp(id);const g=SG[id];const R=ST.caught[g.k]&&ST.caught[g.k].sp[id];const hosts=DATA.H[id]||[];
   const hrows=hosts.map(([hid,rel])=>{const h=sp(hid);if(!h)return "";const got=!!ST.hosts[hid];return `<button class="row${got?"":" miss"}" data-h="${hid}" style="width:100%;text-align:left"><div class="th" data-ph="${hid}">${h.k==="f"?"🍄":"🌿"}</div><div class="tx"><b>${esc(h.n)}</b><i>${esc(h.s)}</i><small>${esc(RELB[rel]||rel)}${got?" · logged":""}</small></div></button>`}).join("");
   return {title:s.n,html:`<div class="hero" data-ph="${id}" data-sz="md"><img class="art" src="${Art.bugIcon(g.ty,g.k,200)}"><span class="att" id="att"></span><div class="cap"><b>${esc(s.n)}</b><i>${s.n!==s.s?esc(s.s):esc(s.f)}</i></div></div>
@@ -377,7 +381,7 @@ function notesView(){const L=level();const a=LV(L),b=LV(L+1);const wx=curWx();co
      <div class="setrow"><div>Units</div><select id="setUnits"><option value="mi">Miles / feet</option><option value="km">Kilometers / meters</option></select></div>
      <div class="setrow"><div>Weather<small>Auto uses live weather. Others are for testing.</small></div><select id="setWx"><option value="auto">Auto (live)</option>${Object.keys(WX).map(k=>`<option value="${k}">${WX[k].n}</option>`).join("")}</select></div>
      <div style="margin-top:8px"><button class="btn sec" id="bkOut">Save a backup</button><button class="btn sec" id="bkIn">Restore backup</button><button class="btn sec" id="reset" style="color:#a02020">Reset progress</button></div></div>
-   <div class="card"><h3>About</h3><p class="p">Native Catch uses ${G.length} catchable groups covering ${G.reduce((a,g)=>a+g.ids.length,0)} native arthropod species and ${HOST_IDS.length} native host plants and fungi, from iNaturalist records in your 7 Valley areas. Host links come from your Field Journal. Species photos are from iNaturalist contributors. Live weather is from Open-Meteo. Map data © OpenStreetMap contributors, tiles © CARTO.</p></div>`,
+   <div class="card"><h3>About</h3><p class="p">Native Catch uses ${G.length} catchable groups covering ${G.reduce((a,g)=>a+g.ids.length,0)} native arthropod species and ${HOST_IDS.length} native host plants and fungi, from iNaturalist records in your 7 Valley areas. Host links come from your Field Journal. Species photos are from iNaturalist contributors. Live weather is from Open-Meteo. Map data © OpenStreetMap contributors, tiles from openstreetmap.org.</p></div>`,
    wire:r=>{wireLinks(r);r.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{const k=b.dataset.sw;ST.set[k]=!ST.set[k];save();if(k==="demo"){if(ST.set.demo){showBanner("Test mode: tap the map to walk there",5000);if(!pos)setPos([34.2400,-118.5291])}}renderSheet()});
      const u=r.querySelector("#setUnits");u.value=ST.set.units;u.onchange=()=>{ST.set.units=u.value;save();renderSheet();renderNearby()};
      const w=r.querySelector("#setWx");w.value=ST.set.wx;w.onchange=()=>{ST.set.wx=w.value;save();onWeather(true);renderSheet()};
