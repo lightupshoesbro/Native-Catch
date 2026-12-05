@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Native Catch</title>
+<meta name="description" content="Walk, find and photograph the native bugs of the San Fernando Valley.">
+<meta name="theme-color" content="#173a2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Native Catch">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="map"></div>
+<canvas id="fx"></canvas>
+<div id="nightTint"></div>
+
+<!-- top HUD -->
+<div id="hud">
+  <button id="btnMe" class="pill me"><span class="lvl" id="hudLvl">1</span><span class="xpwrap"><span class="xpbar" id="hudXp"></span></span></button>
+  <div class="pill area" id="hudArea">Locating…</div>
+  <button class="pill wx" id="hudWx"><span id="wxIcon"></span><span id="wxText">Weather</span></button>
+</div>
+<div id="banner" class="hidden"></div>
+
+<!-- bottom HUD -->
+<div id="nearby"></div>
+<button id="btnCenter" class="round small" title="Re-center">◎</button>
+<div id="dock">
+  <button class="dockbtn" id="btnHosts"><span class="ic">🌿</span><span>Host Log</span></button>
+  <button class="dockbtn main" id="btnBag"><span class="ic" id="bagIc"></span><span>Bag</span></button>
+  <button class="dockbtn" id="btnNotes"><span class="ic">📓</span><span>Field Notes</span></button>
+</div>
+<div id="toast"></div>
+
+<!-- start screen -->
+<div id="start" class="screen">
+  <div class="startinner">
+    <div class="logo"><canvas id="logoBug" width="240" height="240"></canvas></div>
+    <h1>Native Catch</h1>
+    <p class="tag">Walk the Valley. Find, photograph and net its native bugs, and log the plants and fungi they live on.</p>
+    <button class="cta" id="btnStart">Start exploring</button>
+    <button class="ghost" id="btnDemo">Try it without GPS</button>
+    <p class="fine">Uses your location while the app is open, live weather from Open-Meteo, map data © OpenStreetMap contributors, and species photos from iNaturalist.</p>
+  </div>
+</div>
+
+<!-- sheets -->
+<div id="sheet" class="sheet hidden"><div class="sheethead"><button class="back" id="sheetBack">‹</button><h2 id="sheetTitle"></h2><button class="x" id="sheetClose">✕</button></div><div class="sheetbody" id="sheetBody"></div></div>
+
+<!-- encounter -->
+<div id="enc" class="hidden">
+  <video id="encVideo" playsinline muted autoplay></video>
+  <canvas id="encCanvas"></canvas>
+  <div class="enctop">
+    <button class="x" id="encRun">✕</button>
+    <div class="encname"><b id="encName"></b><span id="encTier"></span></div>
+    <div class="enchost" id="encHost"></div>
+  </div>
+  <div class="enchint" id="encHint"></div>
+  <div class="encbot" id="encBot">
+    <button class="mode" id="modePhoto"><span>📷</span><b>Photo</b><i id="filmN"></i></button>
+    <button class="shutter hidden" id="shutter"></button>
+    <button class="mode" id="modeNet"><span>🥅</span><b>Net</b><i id="vialN"></i></button>
+  </div>
+</div>
+
+<!-- modal -->
+<div id="modal" class="hidden"><div class="modalcard" id="modalCard"></div></div>
+
+<script src="lib/leaflet.js"></script>
+<script src="data.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
