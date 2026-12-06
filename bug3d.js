@@ -447,6 +447,56 @@ S.Raphidiidae=M=>{const g=M.body,y=.46,c="#2a2220";blob(g,.75,.14,-.32,y,pm(c,[[
   blob(g,.3,.13,.2,y+.02,c,{q:.5});segB(g,V(0,y+.02,.32),V(0,y+.14,.72),.06,pm(c,[["stripe","#a87a4a",.04]]),{q:.3,thin:1});blob(g,.3,.13,.84,y+.16,c,{flat:.6,q:.45});
   cEyes(g,.1,y+.18,.8,.055,"#4a4030",{dx:.9,pr:.4});ants(g,"thread",[.05,y+.2,.94],{len:.42,c:"#a87a4a",r:.011,spread:.4,up:.35});legs(M,g,{y:y-.06,zs:[.3,.2,.1],w:.06,fl:.24,tl:.32,el:.6,r:.016,m:"#c8945a"});
   wingPair(M,g,{x:.04,y:y+.1,z:.24,shape:"lace",pat:"snakefly",len:1.0,sweep:1.38,fsweep:-.05,rest:-.4,open:-.2,amp:.9,f:14,disp:-.3,dsweep:1.3})};
+/* ---------- egg-only groups (hatch from eggs, never spawn on the map) ---------- */
+S.Halonoproctidae=M=>{spider(M,{y:.42,cl:.78,cR:.36,cf:.55,ce:gl("#3a1e14",95),al:.95,aR:.44,af:.8,aTilt:0,L:.95,lr:.075,thick:1.6,el:.6,eyes:"tiny",chel:gl("#2a140c",95),
+  ab:pm("#5a4a3e",[["fade","#3a2e24",.5,1],["dots","#7a6a5a",30,.01,0,1,.5,3]]),abFur:[.025,null,3],leg:gl("#3a1e14",90),spines:3,spL:.03,spC:"#1a0e08",k:[.9,.86,.86,1]});
+  const g=M.body;M.prop=p=>{const d=new T.Mesh(new T.CylinderGeometry(.5,.52,.06,22),tn("#8a6e4a"));d.position.set(.9,.03,-.5);p.add(d);const lid=new T.Mesh(new T.CylinderGeometry(.48,.48,.04,22),tn("#7a6040"));lid.position.set(.9,.25,-.95);lid.rotation.x=-1.2;p.add(lid)}};
+S.Thomisidae=M=>{const r=spider(M,{y:.34,cl:.55,cR:.32,cf:.6,ce:pm("#f6f0d6",[["band","#e8d27a",.7,1]]),al:.8,aR:.46,af:.7,apk:.6,aTilt:-.02,L:1.35,lr:.035,eyes:"orb",
+  ab:pm("#fbf6e4",[["stripe","#d8322a",.05,.1,.9,.32],["dots","#efe2b0",14,.012,.1,.9,.4,6]]),leg:pm("#f4ecd0",[["bands","#e8c86a",3,0,1,.2]]),k:[1.32,1.28,.68,.72]})};
+function harvest(M,o){const g=M.body,y=.9;ell(g,.26,.18,.3,pm(o.c,[["stripe",o.d,.12],["dots",o.s||"#efe2c0",12,.01,0,1,.4,5]]),0,y,0,{fur:null});ell(g,.13,.08,.12,o.c,0,y+.1,.22,{thin:1});
+  const tur=seg(g,V(0,y+.16,.22),V(0,y+.24,.22),.04,.03,o.c);mir(s=>sEye(g,s*.03,y+.24,.24,.022,[s,.3,.5]));
+  [[.95,.22],[1.0,.08],[.65,-.06],[.8,-.2]].forEach(([k,z],i)=>mir(s=>{const pv=new T.Group();pv.position.set(s*.16,y-.02,z);g.add(pv);const yaw=[1.0,.4,-.3,-.9][i];const d=V(s*Math.cos(yaw),0,Math.sin(yaw));
+    const knee=d.clone().multiplyScalar(.55*k);knee.y=.38*k;const foot=d.clone().multiplyScalar(1.35*k);foot.y=-y+.02;tube(pv,[[0,0,0],[knee.x*.5,knee.y*.8,knee.z*.5],[knee.x,knee.y,knee.z],[knee.x+(foot.x-knee.x)*.5,knee.y*.4,knee.z+(foot.z-knee.z)*.5],[foot.x,foot.y,foot.z]],.016,.007,o.leg,{ts:16});
+    pv.userData={s,ph:((i+(s>0?1:0))%2)*PI};M.legs.push(pv)}));
+  mir(s=>seg(g,V(s*.05,y-.04,.38),V(s*.1,y-.16,.5),.02,.012,o.c))}
+S.Sclerosomatidae=M=>harvest(M,{c:"#8a6a44",d:"#4a3420",leg:"#3a2a1c"});
+S.Scolopendridae=M=>{const g=M.body,y=.14,n=19,L=2.4;const body=new T.Group();g.add(body);M.wig=body;const C=["#d88a2a","#c9781e"],D="#3a2418";
+  for(let i=0;i<n;i++){const z=L/2-.22-i*(L-.3)/n,w=.16+.025*Math.sin(i/n*PI);const sg=blob(body,(L-.3)/n*1.15,w,z,y,pm(C[i%2],[["band",D,.78,1],["stripe","rgba(40,20,10,.35)",.04]]),{flat:.42,q:.25,pk:.5,wide:1.25});
+    if(i%1===0)mir(s=>{const pv=new T.Group();pv.position.set(s*w*1.1,y-.03,z);body.add(pv);const yaw=i<n-1?.15-i*.012:-.9;const d=V(s*Math.cos(yaw),0,Math.sin(yaw));const k=d.clone().multiplyScalar(i<n-1?.18:.45);k.y=.06;const f=d.clone().multiplyScalar(i<n-1?.3:.75);f.y=-y+.015;
+      seg(pv,V(),k,.022,.02,i<n-1?"#f0c040":"#e8a830");seg(pv,k,f,.018,.008,i<n-1?"#f2d060":"#e8a830");pv.userData={s,ph:i*.7+(s>0?PI:0)};M.legs.push(pv)})}
+  const H=blob(g,.26,.2,L/2-.02,y+.01,"#c9461a",{flat:.5,q:.4,pk:.45,wide:1.2});mir(s=>{sEye(g,s*.1,y+.06,L/2+.04,.02,[s,.4,.6]);seg(g,V(s*.08,y-.02,L/2+.08),V(s*.16,y-.04,L/2+.2),.03,.012,"#2a140a")});
+  ants(g,"thread",[.05,y+.04,L/2+.1],{len:.6,c:"#d8a040",r:.018,spread:.4,up:.1,droop:.05})};
+S.Buprestidae=M=>{beetle(M,{l:1.4,R:.38,fl:.6,q:.5,pk:.42,el:pm("#2a7a5a",[["striae","rgba(240,200,90,.55)",5],["spots","#f0c040",[[.12,.35,.04,.06],[.14,.6,.04,.06],[.1,.82,.03,.05]]],["seam"]],{gloss:110,spec:0xf0d080,em:"#0a2a1a"}),
+  pl:.32,pR:.34,ppk:.45,pr:mt("#b8562a","#ffd890"),hd:mt("#2a7a5a","#ffe0a0"),hl:.22,hR:.22,legC:mt("#2a6a4a","#d8f0c0"),ant:"thread",antO:{len:.35},legO:{fl:.28,tl:.34,el:.2}})};
+S.Cerambycidae=M=>{beetle(M,{l:1.45,R:.33,fl:.62,q:.45,pk:.45,el:pm("#1a3a6a",[["band","#f2c43a",0,.42],["seam"],["striae","rgba(255,255,255,.15)",4]],{gloss:60}),pl:.36,pR:.26,ppk:.5,pr:pm("#1a3a6a",[["band","#f2c43a",0,.18]]),hd:"#1a2a4a",hl:.26,hR:.2,legC:"#1a2a4a",
+  ant:"thread",antO:{len:1.9,r:.022,spread:.55,up:.3,curl:.2,back:1.2,droop:.05},legO:{fl:.42,tl:.56}})};
+S.Elateridae=M=>{beetle(M,{l:1.4,R:.3,fl:.55,q:.38,pk:.38,el:pm("#3a2a1e",[["striae","rgba(10,6,4,.5)",6],["dots","#8a7a6a",40,.008,0,1,.45,4],["seam"]]),pl:.5,pR:.3,ppk:.7,pr:pm("#3a2a1e",[["spots","#1a1210",[[.18,.4,.07,.1]]],["ring","#efe8d8",.18,.4,.08,.015]]),hd:"#2a1e16",hl:.18,hR:.2,legC:"#2a1e16",
+  ant:"saw",antO:{len:.5},legO:{fl:.32,tl:.42}})};
+S.Staphylinidae=M=>{const r=beetle(M,{l:.55,R:.42,fl:.5,q:.3,pk:.5,el:gl("#121214",80),pl:.38,pR:.36,ppk:.5,pr:gl("#121214",90),hd:gl("#121214",90),hl:.3,hR:.24,mand:"#121214",legC:"#161618",ant:"club",antC:"#e8742a",antO:{len:.5},legO:{fl:.42,tl:.55,spines:3,spL:.05}});
+  const g=M.body;blob(g,.8,.3,-.72,.26,pm("#1a1a1c",[["rings","#2a2a2e",5,0,1,.02]]),{segs:5,ridge:.12,flat:.55,q:.4,pk:.5,tilt:-.08})};
+S.Copestylum=M=>{fly(M,{ts:1.05,th:mt("#1e2230","#a8b8e8"),thFur:[.02,"#c8c8d0",2],al:1.0,aR:.28,af:.6,apk:.45,ab:pm("#1a1c28",[["spots","#e8ecf2",[[.16,.3,.08,.05],[.16,.55,.07,.05],[.14,.78,.06,.04]]],["stripe","#3a4060",.04]],{gloss:80,spec:0xaabbee}),hd:"#2a2e3a",face:"#e8e4c0",eye:"#7a3a1a",eK:1,leg:"#1a1c28",wp:"smoky",wo:{tint:"rgba(70,60,50,.45)"},wl:.95})};
+S.Gelastocoridae=M=>{const r=hem(M,{l:.95,R:.5,fl:.55,q:.32,pk:.5,wing:pm("#6a5a44",[["mottle","#3a2e22",30,.04,5],["mottle","#a8946e",16,.03,2]]),pn:pm("#7a684e",[["mottle","#3a2e22",14,.05,7]]),pR:.52,pW:1.3,scW:.2,scL:.32,hd:"#6a5a44",hl:.18,hR:.2,eye:"#c8b890",eR:.11,antL:.05,leg:pm("#6a5a44",[["bands","#3a2e22",3,0,1,.35]])});
+  const R=rng(9);for(let i=0;i<14;i++)ell(r.g,.04,.03,.04,"#8a7656",(R()-.5)*.6,r.y+.2,-.5+R()*.8,{thin:1})};
+S.Gerridae=M=>{const g=M.body,y=.42;blob(g,1.1,.1,-.05,y,pm("#2a2620",[["stripe","#8a8270",.03],["belly","#d8d0c0",.2]]),{flat:.7,q:.5,pk:.55});blob(g,.22,.09,.55,y+.01,"#2a2620",{q:.5});cEyes(g,.09,y+.03,.58,.05,"#5a4a3a",{dx:.9,dz:.4,pr:.42});
+  ants(g,"thread",[.03,y+.04,.66],{len:.45,c:"#2a2620",r:.012,spread:.3,up:.2});
+  [[.3,.55,.5,.9,.6],[.02,1.6,1.7,.1,.06],[-.1,1.3,1.4,-.5,.04]].forEach(([z,fl,tl,yaw,el],i)=>mir(s=>{const pv=new T.Group();pv.position.set(s*.07,y-.03,z);g.add(pv);const d=V(s*Math.cos(yaw),0,Math.sin(yaw));const k=d.clone().multiplyScalar(fl*.45);k.y=i?.12:.08;const f=d.clone().multiplyScalar(fl);f.y=-y+.02;
+    seg(pv,V(),k,.022,.018,"#2a2620");seg(pv,k,f,.016,.008,"#3a342c");if(i)ell(pv,.06,.004,.06,new T.MeshBasicMaterial({color:0x9fc8e0,transparent:true,opacity:.5}),f.x,-y+.01,f.z,{ol:false});pv.userData={s,ph:i*PI};M.legs.push(pv)}))};
+S.Membracidae=M=>{const r=hem(M,{l:1.0,R:.3,fl:.7,q:.45,pk:.55,wing:pm("#4a5a2a",[["dots","#c8d870",20,.012,0,1,.45,4]]),pn:"#5a6a2e",pR:.32,scut:false,hd:"#5a6a2e",hl:.18,hR:.18,eye:"#c84a2a",eR:.06,antL:.08,leg:"#6a7a3a"});
+  const g=r.g;const h=blob(g,1.1,.16,-.05,r.y+.22,pm("#5a6a2e",[["band","#e8d860",.2,.32],["dots","#2a3418",20,.012,0,1,.45,8]]),{flat:1.2,q:.4,pk:.35,tilt:-.15});const horn=blob(g,.36,.06,.4,r.y+.46,"#5a6a2e",{q:.5,pk:.3,tilt:-.9})};
+S.Megachilidae=M=>{bee(M,{tR:.3,th:pm("#2a2620",[]),thFur:[.04,"#c8b898",3],al:.85,aR:.3,ab:pm("#1e1a16",[["bands","#efe2c0",5,.12,1,.15]]),abFur:[.02,"#e8dcc0",2],hd:"#1e1a16",hR:.27,face:null,eye:"#2a2420",leg:"#2a2620",wl:.85,wp:"smoky",wo:{tint:"rgba(90,80,70,.35)"}});
+  const g=M.body;ell(g,.24,.06,.36,tn("#f0a830"),0,.22,-.42,{fur:[.03,"#f0b840",3]})};
+S.Scoliidae=M=>{wasp(M,{th:"#141414",thFur:[.035,"#2a2a2a",3],pet:.04,al:1.0,aR:.3,ab:pm("#141414",[["band","#d83a1a",0,.28],["band","#f2c83a",.42,.52],["band","#f2c83a",.6,.68]]),abFur:[.03,"#2a2a2a",3],hd:"#141414",hR:.22,eye:"#2a2020",leg:"#141414",wp:"dusky",wl:1.0,antL:.35,legO:{fl:.36,tl:.45,spines:3,spL:.04}})};
+S.Sesiidae=M=>{lep(M,{moth:1,pat:"clear",bc:"#141414",th:pm("#141414",[["stripe","#f2c83a",.04,0,1,.2]]),ab:pm("#141414",[["bands","#f2c83a",4,.15,.95,.25]]),al:.9,aR:.13,tk:1.05,fur:[.02,null,2],abFur:[.02,null,2],fw:"narrow",hw:"narrow",fl:.85,hl:.6,fwid:.8,hwid:.7,eye:"#2a2420",ant:"club",antC:"#141414",antO:{len:.35},fo:{sweep:1.35,rest:-.08,fsweep:.2},ho:{sweep:1.25,rest:-.1},wf:44})};
+S.Amelidae=M=>{const g=M.body,y=.36,c="#9a8a6a",d="#6a5a44";blob(g,.85,.15,-.42,y,pm(c,[["rings","rgba(60,40,20,.4)",6,0,1,.01],["dots",d,12,.015,0,1,.4,3]]),{segs:6,ridge:.05,pk:.55,q:.55,flat:.95,tilt:.05});
+  blob(g,.4,.12,-.12,y+.08,pm("#b0a080",[["dots",d,8,.015,0,1,.3,2]]),{flat:.3,q:.6,pk:.6});blob(g,.25,.11,.12,y+.02,c,{q:.5});
+  segB(g,V(0,y+.02,.2),V(0,y+.22,.6),.065,c,{q:.35,pk:.4,thin:1});blob(g,.14,.11,.7,y+.28,c,{wide:1.5,flat:.95,q:.5,tilt:.5});cEyes(g,.15,y+.32,.7,.065,"#c8b890",{dx:.9,dz:.4,pr:.38});
+  ants(g,"thread",[.04,y+.36,.76],{len:.45,c:d,r:.01,spread:.4,up:.4});
+  mir(s=>{const a=V(s*.05,y+.18,.54),k=V(s*.1,y+.02,.68),f=V(s*.11,y+.26,.86),t=V(s*.1,y+.08,.74);seg(g,a,k,.035,.03,c);segB(g,k,f,.05,c,{q:.5,thin:1});seg(g,f,t,.024,.012,d)});
+  legs(M,g,{y:y-.04,zs:[.08,-.06],w:.08,fl:.4,tl:.55,el:.6,r:.02,m:pm(c,[["bands",d,3,0,1,.3]]),yaws:[.35,-.7]})};
+S.Oecanthidae=M=>{const r=orth(M,{al:.95,aR:.17,ab:pm("#c8e0a0",[["stripe","#a8c880",.04]]),pn:"#c8e0a0",pR:.19,hd:pm("#d8e8b0",[["spots","#2a2a1a",[[.1,.3,.02,.04]]]]),hdTilt:-.2,eye:"#8aa060",leg:"#c8e0a0",fem:"#c8e0a0",tib:"#b8d090",antL:1.4,antC:"#c8d8a8",antO:{back:1.45,up:.3,spread:.2},jumpO:{L:1.2,fR:.08}});
+  const g=r.g;mir(s=>{const w=blob(g,1.25,.24,-.32,r.y+.19,pm("rgba(220,240,200,1)",[["rings","#b8d090",9,0,1,.006],["stripe","#b8d090",.02]]),{x:s*.12,flat:.12,q:.6,pk:.6,roll:-s*.25});w.material.transparent=true;w.material.opacity=.75})};
+S.Tettigoniidae=M=>{const r=orth(M,{al:.9,aR:.2,ab:"#7ab04a",pn:pm("#7ab04a",[["stripe","#a8d070",.03,0,1,.22]]),pR:.22,hd:"#8ac05a",hdTilt:-.7,eye:"#c8b870",leg:"#7ab04a",fem:"#8ac05a",tib:"#7ab04a",antL:1.6,antC:"#8ab060",antO:{back:1.45,up:.32,spread:.22},jumpO:{L:1.5,kh:.36,fR:.08}});
+  const g=r.g;mir(s=>{const w=blob(g,1.6,.3,-.38,r.y+.26,pm("#86c050",[["rings","#5e9a34",9,0,1,.006],["stripe","#5e9a34",.012,0,1,.0],["stripe","#5e9a34",.008,0,1,.2]]),{x:s*.1,flat:.1,q:.55,pk:.55,roll:-s*1.35,yaw:-s*.02})})};
 const BYTYPE={orbweaver:"Argiope",spider:"Lycosidae",jumper:"Phidippus",tarantula:"Theraphosidae",mite:"Aceria",scorpion:"Vaejovidae",springtail:"Collembola",termite:"Isoptera",beetle:"Carabidae",ladybug:"Coccinellidae",weevil:"Curculionidae",firefly:"Lampyridae",scarab:"Scarabaeidae",longhorn:"Meloidae",
   fly:"Dolichopodidae",beefly:"Bombyliidae",hoverfly:"Syrphidae",cranefly:"Tipuloidea",midge:"Tipuloidea",waterbug:"Belostomatidae",strider:"Reduviidae",hopper:"Cicadellidae",cicada:"Cicadidae",truebug:"Coreidae",aphid:"Dactylopiidae",shieldbug:"Pentatomidae",
   bee:"Apidae",bumble:"Bombus",wasp:"Vespidae",gallwasp:"Andricus",ant:"Formicidae",velvet:"Mutillidae",sawfly:"Tenthredinidae",moth:"Noctuidae",butterfly:"Vanessa",sphinx:"Sphingidae",mantis:"Mantidae",lacewing:"Chrysopidae",mayfly:"Chrysopidae",
@@ -490,7 +540,7 @@ function Stage(canvas){const r=new T.WebGLRenderer({canvas,antialias:true,alpha:
       if(last){const dx=p.x-last.x,dz=p.z-last.z;if(dx*dx+dz*dz>1e-5){const ty=Math.atan2(dx,dz);let d=ty-yaw;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;yaw+=d*.2}}last=p.clone()}
     M.root.rotation.y=yaw;M.anim(t,st);r.render(S,cam)}
   function clear(){if(M){S.remove(M.root);dispose(M.root);M=null}if(sh){S.remove(sh);sh=null}r.clear()}
-  return {size,set,ground,frame,clear,r}}
+  return {size,set,ground,frame,clear,r,S,cam}}
 /* turntable viewer for cards */
 let VW=null;
 function viewer(el,type,key){if(!VW){const c=document.createElement("canvas");const r=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputColorSpace=T.SRGBColorSpace;const S=new T.Scene();lights(S);
@@ -501,6 +551,7 @@ function viewer(el,type,key){if(!VW){const c=document.createElement("canvas");co
     const t=(ts-t0)/1000;rot+=spin*.016;VW.M.root.rotation.y=rot;VW.M.anim(t,{display:true,flying:VW.M.flier&&Math.sin(t*.6)>.5,moving:!VW.M.flier&&Math.sin(t*.8)>.4});VW.r.render(VW.S,VW.cam);VW.raf=requestAnimationFrame(loop)};VW.raf=requestAnimationFrame(loop)}
 try{const c=document.createElement("canvas");if(!(c.getContext("webgl2")||c.getContext("webgl")))throw 0;NC3D.ok=true}catch(e){NC3D.ok=false}
 Object.assign(NC3D,{make,icon,Stage,viewer,specs:Object.keys(S)});
+NC3D.kit={T,V,PI,mir,rng,grad,tn,gl,bs,dbl,MAT,own,cTex,pm,paint,mesh,blob,ell,seg,tube,lathe,wingGeo,WS,shadow,dispose,lights,OL,OLT,SPH};
 /* icons: return a cached 3D render, or the 2D art right away and swap in the 3D render a few at a time */
 const PEND=[];let pendT=0,iconBad=false;
 function flush(){pendT=0;const t0=performance.now();while(PEND.length&&performance.now()-t0<35){const j=PEND.shift();let url;try{url=icon(j.type,j.key,j.size)}catch(e){iconBad=true;console.warn("icon",e);PEND.length=0;return}

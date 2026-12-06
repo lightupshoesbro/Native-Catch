@@ -13,21 +13,29 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="lib/leaflet.css">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div id="map"></div>
+<div id="attrib">© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · <a href="https://open-meteo.com/" target="_blank">Open-Meteo</a> · <a href="https://www.inaturalist.org" target="_blank">iNaturalist</a></div>
 <canvas id="fx"></canvas>
 <div id="nightTint"></div>
 
 <!-- top HUD -->
 <div id="hud">
-  <button id="btnMe" class="pill me"><span class="lvl" id="hudLvl">1</span><span class="xpwrap"><span class="xpbar" id="hudXp"></span></span></button>
+  <button id="btnMe" class="pill me"><span class="pic" id="hudPic">🧢</span><span class="lvl" id="hudLvl">1</span><span class="xpwrap"><span class="xpbar" id="hudXp"></span></span></button>
   <div class="pill area" id="hudArea">Locating…</div>
   <button class="pill wx" id="hudWx"><span id="wxIcon"></span><span id="wxText">Weather</span></button>
 </div>
 <div id="banner" class="hidden"></div>
+<button id="btnCoins" class="pill coins">🪙 <b id="hudCoins">0</b></button>
+<div id="rail">
+  <button class="rb" id="btnBuddy" title="Buddy"><span>🐾</span><small>Buddy</small></button>
+  <button class="rb" id="btnCh" title="Challenges"><span>📋</span><small>Tasks</small></button>
+  <button class="rb" id="btnHarvest" title="Harvest"><span>⚔️</span><small>Harvest</small></button>
+  <button class="rb" id="btnEggs" title="Eggs"><span>🥚</span><small>Eggs</small></button>
+  <button class="rb" id="btnShop" title="Market"><span>🛒</span><small>Market</small></button>
+</div>
 
 <!-- bottom HUD -->
 <div id="nearby"></div>
@@ -76,11 +84,13 @@
 <!-- modal -->
 <div id="modal" class="hidden"><div class="modalcard" id="modalCard"></div></div>
 
-<script src="lib/leaflet.js"></script>
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="gamedata.js?v=4"></script>
 <script src="lib/three.min.js"></script>
-<script src="art.js?v=3"></script>
-<script src="bug3d.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="art.js?v=4"></script>
+<script src="bug3d.js?v=4"></script>
+<script src="plant3d.js?v=4"></script>
+<script src="world.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

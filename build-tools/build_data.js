@@ -122,7 +122,8 @@ const G=groups.map(g=>{const s=sp[g.ids[0]];const key=g.sci;const t=tot(g);
   return {k:key,r:g.rank,n:name,o:s.o,cl:s.cl,f:g.f,c:cat,t:tier,tot:t,ty:Object.entries(types).sort((a,b)=>b[1]-a[1])[0][0],ids:top.map(Number),a:areas,
     wo:WEATHER_ONLY[key]||WEATHER_ONLY[g.f]||null,night:NIGHT_ONLY.has(g.f)?1:0,u:UNLOCK[key]||null}});
 const KEEP_MIN=+(process.env.KEEP_MIN||20);
-const Gk=G.filter(g=>g.tot>=KEEP_MIN||g.u||g.wo||g.night);G.length=0;G.push(...Gk);
+const EGG={Tettigoniidae:0,Oecanthidae:0,Gerridae:0,Megachilidae:0,Thomisidae:0,Membracidae:0,Cerambycidae:1,Buprestidae:1,Scolopendridae:1,Elateridae:1,Copestylum:1,Sclerosomatidae:1,Halonoproctidae:2,Amelidae:3,Staphylinidae:2,Gelastocoridae:2,Scoliidae:3,Sesiidae:2};
+const Gk=G.filter(g=>g.tot>=KEEP_MIN||g.u||g.wo||g.night||EGG[g.k]!=null);for(const g of Gk)if(EGG[g.k]!=null&&!(g.tot>=KEEP_MIN||g.u||g.wo||g.night)){g.egg=1;g.t=EGG[g.k]}G.length=0;G.push(...Gk);
 const keptBugs=new Set(G.flatMap(g=>g.ids.map(String)));const keptHosts=new Set();
 for(const id of Object.keys(HOST)){if(!keptBugs.has(id)){delete HOST[id];continue}for(const r of HOST[id])keptHosts.add(String(r[0]))}
 for(const id of Object.keys(S))if(!keptBugs.has(id)&&!keptHosts.has(id))delete S[id];
